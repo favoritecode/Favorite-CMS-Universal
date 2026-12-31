@@ -10,6 +10,7 @@ The package holds both editions. They use the same database, settings, users and
 - **Existing website:** **Admin → Tools → CMS Edition** (super administrator and password). The card shows what keeps working and what is switched off before anything changes, and you can switch back the same way.
 - **Laravel needs PHP 8.3 or newer.** The other requirements below apply to both.
 - Plugins and themes made for both editions keep working after a switch. The others are switched off, not deleted, until you switch back or install their version for that edition; a theme without a version for the edition is replaced by the default theme.
+- **Not on Laravel yet:** sending e-mail through a Google account. Use manual SMTP or PHP Mail there.
 
 ## Requirements
 HTTPS, PHP 8.1 or newer with PDO MySQL, mbstring, sodium, curl and ZipArchive, and a MySQL/MariaDB database. Google mail additionally needs the configured official OAuth gateway; the Owner gateway requires PDO SQLite and OpenSSL. No Node.js, production Composer installation or separate terminal service is required.
@@ -75,7 +76,7 @@ Every date and time shown in the admin and on the site uses the **site time zone
 - Nothing here can lock you out: if the tables are unavailable the feature pauses itself and sign-in works as usual. Only a hash of each session token is stored. No location lookup is made and the raw browser string is never shown.
 
 ## Extension contract (plugins and themes)
-The CMS now has a versioned contract with plugins and themes (`FavoriteCMS\Core\ExtensionApi`, currently **API 1.4.0**). It changes only by adding things (minor) and breaks nothing inside a major version, so extensions keep working as the core grows.
+The CMS now has a versioned contract with plugins and themes (`FavoriteCMS\Core\ExtensionApi`, currently **API 1.5.0**). It changes only by adding things (minor) and breaks nothing inside a major version, so extensions keep working as the core grows.
 - A plugin (`plugin.json`) or theme (`theme.json`) may add `"requires_api": "^1.0"` and `"requires_core": ">=2.0.0"`. Written with simple ranges (`^1.0`, `~1.2`, `>=1.0 <2.0`, `1.x`, `^1.0 || ^2.0`).
 - Extensions that say nothing keep working exactly as before. Extensions that name a version this site cannot provide are shown as not compatible with a plain reason, are not loaded (plugins) or cannot be activated (themes), instead of breaking the site.
 - Before a core update, the update check lists active plugins and the active theme that the new release would stop (a warning), when the release declares its `extension_api`.

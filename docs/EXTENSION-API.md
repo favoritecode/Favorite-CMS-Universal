@@ -1,6 +1,6 @@
 # Extension contract (API 1.x)
 
-Current: **API 1.4.0** (1.1 added the registries, 1.2 added the scheduler, 1.3 added custom content types, 1.4 added settings pages and editable e-mails; everything from 1.0 still works).
+Current: **API 1.5.0** (1.1 added the registries, 1.2 added the scheduler, 1.3 added custom content types, 1.4 added settings pages and editable e-mails, 1.5 added signed-in routes, admin pages and account cards for extensions that run on both editions; everything from 1.0 still works).
 
 `FavoriteCMS\Core\ExtensionApi::VERSION` is the version of the contract between the core and plugins/themes. It is **not** the CMS version.
 
@@ -153,3 +153,44 @@ MailTemplates::send('acme.order-paid', $email, ['order_number' => '#1042', 'cust
 - **Storage:** the owner's wording is the setting `mail_templates` / `<template id>`; restoring removes it, so the wording shipped with your plugin returns.
 - **Filter:** `mail_template.render` (mail array `subject`/`body`, template id, values) can adjust the final e-mail. All mail still goes through `MailService`, including its `pre_send_mail` filter.
 - **Core e-mails:** `core.two-step-code`, `core.password-reset`, `core.email-verification`, `core.email-change` use this mechanism with their previous wording as the default. The older filters `pre_send_password_reset_email` and `pre_send_verification_email` still receive the final subject and message.
+
+## Two editions: one extension for Core PHP and Laravel (API 1.5)
+
+A site runs one of two editions, Core PHP or Laravel. A classic plugin (only `plugin.php`) or theme (only PHP templates) runs on Core PHP. When the owner switches, what has no version for the edition is switched off, not deleted, and works again after switching back. A plugin that depends on a switched-off plugin is switched off too.
+
+### Plugins
+
+Name an entry file and class for each edition in `plugin.json`:
+
+```json
+{
+  "id": "acme-notes",
+  "name": "Acme Notes",
+  "version": "1.0.0",
+  "requires_api": "^1.5",
+  "tables": ["acme_notes"],
+  "routes": [{ "id": "list", "method": "GET", "path": "/notes", "auth": "public", "csrf": "none" }],
+  "engines": {
+    "core":    { "entry": "core/NotesPlugin.php",    "class": "Acme\\NotesCore\\NotesPlugin" },
+    "laravel": { "entry": "laravel/NotesPlugin.php", "class": "Acme\\Notes\\NotesPlugin" }
+  }
+}
+```
+
+- The Core PHP class implements `FavoriteCMS\Plugins\Contract\ContractPlugin` and receives `FavoriteCMS\Plugins\Contract\Host`.
+- The Laravel class implements `Favorite\Engine\Extensions\Plugin` and receives `Favorite\Engine\Extensions\HostApi`.
+- Both have one method, `public static function register($host): void`. Through the host a plugin adds filters and actions, routes, widgets, shortcodes, services, scheduled jobs, admin pages and account cards, and reads its settings and tables.
+- Everything registered must be declared in `plugin.json`: `routes`, `widgets`, `shortcodes`, `scheduler`, `services`, `tables`, `admin_pages` (`id`, `title`, `capability`, `position`, `icon`) and `account_sections` (`id`, `page` = `profile` or `security`, `title`, `priority`).
+
+| Route `auth` | Method and `csrf` |
+|---|---|
+| `public` | GET, `none` |
+| `webhook` | POST, `hmac` |
+| `signed` | GET, `none`, `{token}` in the path and `token.ttl` |
+| `user`, `admin` | GET with `none`, or POST with `session` |
+
+- **Database:** plain SQL files `database/migrations/NNN_<plugin_id>_<what>.sql`, shared by both editions. Additive only (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD`) on declared tables written as `{{table_name}}`. Each file runs once, whichever edition is active.
+
+### Themes
+
+A theme works on Core PHP with `index.php` and its PHP templates. For Laravel it also needs `theme.json` and these templates in `blade/`: `layout`, `home`, `archive`, `search`, `single`, `page`, `notfound` (each `<name>.blade.php`). The default theme works on both.

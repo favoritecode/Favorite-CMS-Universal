@@ -1,6 +1,6 @@
 # Security Policy
 
-Favorite CMS Universal treats security as an essential engineering priority. This document outlines the security architecture of Favorite CMS Universal v1.0.0 and instructions for reporting vulnerabilities responsibly.
+Favorite CMS Universal treats security as an essential engineering priority. This document outlines the security architecture of Favorite CMS Universal and instructions for reporting vulnerabilities responsibly.
 
 ---
 
@@ -8,8 +8,8 @@ Favorite CMS Universal treats security as an essential engineering priority. Thi
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| < 1.0.0 | :x:                |
+| 2.0.x   | :white_check_mark: |
+| < 2.0.0 | :x:                |
 
 ---
 
