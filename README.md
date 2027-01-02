@@ -4,13 +4,14 @@
 
 This is the one and only document shipped inside the package. Customers need only this CMS ZIP; plugins and themes are installed separately. No Owner server source, production credentials, customer database or publisher private key is included.
 
+**বাংলা ব্যবহার নির্দেশিকা (সব ফিচার, সুবিধা ও সীমাবদ্ধতা):** https://github.com/favoritecode/Favorite-CMS-Universal/blob/main/docs/USER-MANUAL-BN.md
+
 ## Two editions: Core PHP and Laravel
 The package holds both editions. They use the same database, settings, users and files, so changing the edition moves nothing.
 - **New website:** the installer asks *Core PHP or Laravel*.
 - **Existing website:** **Admin → Tools → CMS Edition** (super administrator and password). The card shows what keeps working and what is switched off before anything changes, and you can switch back the same way.
 - **Laravel needs PHP 8.3 or newer.** The other requirements below apply to both.
 - Plugins and themes made for both editions keep working after a switch. The others are switched off, not deleted, until you switch back or install their version for that edition; a theme without a version for the edition is replaced by the default theme.
-- **Not on Laravel yet:** sending e-mail through a Google account. Use manual SMTP or PHP Mail there.
 
 ## Requirements
 HTTPS, PHP 8.1 or newer with PDO MySQL, mbstring, sodium, curl and ZipArchive, and a MySQL/MariaDB database. Google mail additionally needs the configured official OAuth gateway; the Owner gateway requires PDO SQLite and OpenSSL. No Node.js, production Composer installation or separate terminal service is required.
